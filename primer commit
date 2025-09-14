@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Comisiones</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Login -->
+<section id="login-section" class="login-section">
+  <h2>Ingrese la contraseña para acceder</h2>
+  <input type="password" id="password-input" placeholder="Contraseña">
+  <button id="login-btn" class="btn-blue">Entrar</button>
+  <p id="login-error">Contraseña incorrecta</p>
+</section>
+
+<!-- Calculadora -->
+<div class="app-container">
+  <div class="calculator-card" id="calculator-card">
+    <header class="header">
+      <h1>Calculadora de Comisiones Inmobiliarias</h1>
+      <p>Calcula automáticamente lo que debes pagar a la compañía</p>
+    </header>
+
+    <div class="main-grid">
+      <section class="form-section">
+        <h2>Nueva Comisión</h2>
+        <label>Monto de la Comisión ($)</label>
+        <input type="number" id="comision" placeholder="1000.00" step="0.01" min="0">
+
+        <label>Formato de Asesor</label>
+        <select id="formato">
+          <option value="50">50% - Formato Básico</option>
+          <option value="60" selected>60% - Formato Estándar</option>
+          <option value="70">70% - Formato Avanzado</option>
+          <option value="80">80% - Formato Premium</option>
+        </select>
+
+        <div class="buttons">
+          <button id="calcular" class="btn-blue">Calcular</button>
+          <button id="limpiar" class="btn-gray">Limpiar</button>
+        </div>
+      </section>
+
+      <section id="resultado" class="resultado-section">
+        <p class="placeholder">Ingresa los datos y haz clic en "Calcular" para ver el resultado</p>
+      </section>
+    </div>
+
+    <section id="historial" class="historial-section"></section>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+/* -------------------- LOGIN -------------------- */
+const loginSection = document.getElementById('login-section');
+const calculatorCard = document.getElementById('calculator-card');
+const passwordInput = document.getElementById('password-input');
+const loginBtn = document.getElementById('login-btn');
+const loginError = document.getElementById('login-error');
+
+const PASSWORD = "23"; // Cambia esto por tu clave
+
+loginBtn.addEventListener('click', () => {
+  if(passwordInput.value === PASSWORD) {
+    loginSection.style.display = "none";
+    calculatorCard.style.display = "block";
+  } else {
+    loginError.style.display = "block";
+  }
+});
+
+/* ---------------- CALCULADORA ---------------- */
+const comisionInput = document.getElementById('comision');
+const formatoSelect = document.getElementById('formato');
+const calcularBtn = document.getElementById('calcular');
+const limpiarBtn = document.getElementById('limpiar');
+const resultadoDiv = document.getElementById('resultado');
+const historialDiv = document.getElementById('historial');
+
+let historial = [];
+
+function calcularComision() {
+  const comision = parseFloat(comisionInput.value);
+  const formato = parseFloat(formatoSelect.value);
+
+  if (!comision || comision <= 0) {
+    alert('Por favor ingresa un monto de comisión válido');
+    return;
+  }
+
+  const parteAsesor = comision * (formato / 100);
+  const cincoPorciento = parteAsesor * 0.05;
+  const porcentajeRestante = 100 - formato;
+  const montoRestante = comision * (porcentajeRestante / 100);
+  const suma = montoRestante + cincoPorciento;
+  const tresPorciento = suma * 0.03;
+  const totalCompania = suma + tresPorciento;
+  const quedaAsesor = comision - totalCompania;
+
+  const resultado = {
+    id: Date.now(),
+    fecha: new Date().toLocaleDateString(),
+    montoTotal: comision,
+    formato,
+    parteAsesor,
+    cincoPorciento,
+    porcentajeRestante,
+    montoRestante,
+    suma,
+    tresPorciento,
+    totalCompania,
+    quedaAsesor
+  };
+
+  mostrarResultado(resultado);
+  historial.unshift(resultado);
+  if (historial.length > 10) historial.pop();
+  mostrarHistorial();
+}
+
+function mostrarResultado(r) {
+  resultadoDiv.innerHTML = `
+    <h3>Resultado del Cálculo</h3>
+    <p>Comisión Total: $${r.montoTotal.toFixed(2)}</p>
+    <p>Formato: ${r.formato}%</p>
+    <p>Tu parte: $${r.parteAsesor.toFixed(2)}</p>
+    <p>5% de tu parte: $${r.cincoPorciento.toFixed(2)}</p>
+    <p>${100 - r.formato}% restante: $${r.montoRestante.toFixed(2)}</p>
+    <p>Suma: $${r.suma.toFixed(2)}</p>
+    <p>3% adicional: $${r.tresPorciento.toFixed(2)}</p>
+    <p><strong>Total a pagar a la compañía: $${r.totalCompania.toFixed(2)}</strong></p>
+    <p><strong>Ganancia neta del asesor: $${r.quedaAsesor.toFixed(2)}</strong></p>
+  `;
+}
+
+function mostrarHistorial() {
+  historialDiv.innerHTML = '<h3>Historial de Cálculos</h3>' + historial.map(r => `
+    <div class="historial-item">
+      <p>${r.fecha}: Comisión $${r.montoTotal.toFixed(2)}, Ganancia $${r.quedaAsesor.toFixed(2)}</p>
+    </div>
+  `).join('');
+}
+
+function limpiarCalculadora() {
+  comisionInput.value = '';
+  resultadoDiv.innerHTML = '<p class="placeholder">Ingresa los datos y haz clic en "Calcular" para ver el resultado</p>';
+}
+
+calcularBtn.addEventListener('click', calcularComision);
+limpiarBtn.addEventListener('click', limpiarCalculadora);
+
+/* -------------------- LOGIN -------------------- */
+.login-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(to bottom right, #ebf8ff, #e0e7ff);
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  
+  .login-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    padding: 40px 30px;
+    text-align: center;
+    width: 100%;
+    max-width: 400px;
+  }
+  
+  .login-card h2 {
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: #1f2937;
+  }
+  
+  .login-card input {
+    padding: 12px;
+    width: 100%;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+  
+  .login-card button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background-color: #3b82f6;
+    transition: 0.2s;
+  }
+  
+  .login-card button:hover {
+    background-color: #2563eb;
+  }
+  
+  #login-error {
+    color: red;
+    margin-top: 10px;
+    display: none;
+    font-size: 14px;
+  }
+  
+  /* -------------------- BASE -------------------- */
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: linear-gradient(to bottom right, #ebf8ff, #e0e7ff);
+    color: #1f2937;
+  }
+  
+  /* -------------------- CALCULADORA -------------------- */
+  .app-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+  }
+  
+  .calculator-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+  }
+  
+  /* Header */
+  .header {
+    background: linear-gradient(to right, #2563eb, #4f46e5);
+    color: white;
+    padding: 25px;
+    text-align: center;
+  }
+  
+  .header h1 { 
+    margin: 0; 
+    font-size: 28px; 
+  }
+  
+  .header p { 
+    margin-top: 5px; 
+    color: #bfdbfe; 
+  }
+  
+  /* Grid Layout para formulario y resultado */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  
+  /* Formulario */
+  .form-section {
+    background: #f0f9ff;
+    padding: 20px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .form-section h2 { 
+    font-size: 20px; 
+    margin-bottom: 15px; 
+  }
+  
+  .form-section label { 
+    margin-top: 10px; 
+    font-weight: 600; 
+  }
+  
+  .form-section input, .form-section select {
+    width: 100%; 
+    padding: 10px; 
+    margin-top: 5px;
+    border-radius: 8px; 
+    border: 1px solid #cbd5e1; 
+    font-size: 16px; 
+  }
+  
+  .form-section input:focus, .form-section select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.3);
+  }
+  
+  /* Buttons */
+  .buttons {
+    display: flex; 
+    gap: 10px; 
+    margin-top: 15px;
+  }
+  
+  button { 
+    flex: 1; 
+    padding: 12px; 
+    font-size: 16px; 
+    font-weight: 600; 
+    border: none; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    color: white; 
+    transition: 0.2s; 
+  }
+  
+  .btn-blue { 
+    background: #3b82f6; 
+  }
+  
+  .btn-blue:hover { 
+    background-color: #2563eb; 
+  }
+  
+  .btn-gray { 
+    background: #6b7280; 
+  }
+  
+  .btn-gray:hover { 
+    background-color: #4b5563; 
+  }
+  
+  /* Resultado */
+  .resultado-section {
+    background: #dcfce7;
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  /* Historial */
+  .historial-section {
+    background: #fef3c7;
+    padding: 20px;
+    border-top: 2px solid #fbbf24;
+    border-radius: 0 0 1rem 1rem;
+    margin-top: 20px;
+  }
+  
+  .historial-item {
+    background: white;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #e5e7eb;
+  }
+  
